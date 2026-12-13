@@ -1,0 +1,19 @@
+http:
+  routers:
+    to-whoami:
+      rule: "Host(`example.localhost`) && PathPrefix(`/whoami/`)"
+      middlewares:
+        - test-user
+      service: whoami
+
+  middlewares:
+    test-user:
+      basicAuth:
+        users:
+          - "ibtis:.P/"
+
+  services:
+    whoami:
+      loadBalancer:
+        servers:
+          - url: "http://whoami:80"
