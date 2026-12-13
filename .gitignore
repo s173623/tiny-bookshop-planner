@@ -1,2 +1,6 @@
 .env
 traefik/dynamic/config.yml
+
+# .NET buildbestanden
+**/bin/
+**/obj/
