@@ -32,7 +32,18 @@
       - "traefik.http.services.bookshop.loadbalancer.server.port=80"
     networks:
       - proxy
-
+  planner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tiny-bookshop-planner
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.planner.rule=Host(`planner.localhost`)"
+      - "traefik.http.routers.planner.entrypoints=web"
+      - "traefik.http.services.planner.loadbalancer.server.port=8080"
+    networks:
+      - proxy
   whoami:
     image: traefik/whoami
     container_name: whoami
