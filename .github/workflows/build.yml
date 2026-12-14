@@ -1,0 +1,28 @@
+name: Build Tiny Bookshop Planner
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get project code
+        uses: actions/checkout@v4
+
+      - name: Install .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore ./app/planner/TinyBookshopPlanner.csproj
+
+      - name: Build application
+        run: dotnet build ./app/planner/TinyBookshopPlanner.csproj --configuration Release --no-restore
