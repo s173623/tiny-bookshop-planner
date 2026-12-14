@@ -32,10 +32,13 @@
       - "traefik.http.services.bookshop.loadbalancer.server.port=80"
     networks:
       - proxy
+
   planner:
     build:
       context: .
       dockerfile: Dockerfile
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=database;Port=3306;Database=DevOps;User=dbUser;Password=${MYSQL_PASSWORD}"
     container_name: tiny-bookshop-planner
     labels:
       - "traefik.enable=true"
@@ -44,6 +47,21 @@
       - "traefik.http.services.planner.loadbalancer.server.port=8080"
     networks:
       - proxy
+
+  database:
+    image: mysql:9.7.2
+    container_name: tiny-bookshop-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - dbvolume:/var/lib/mysql
+    networks:
+      - proxy
+
   whoami:
     image: traefik/whoami
     container_name: whoami
@@ -53,3 +71,7 @@
 networks:
   proxy:
     name: proxy
+
+volumes:
+  dbvolume:
+    external: true

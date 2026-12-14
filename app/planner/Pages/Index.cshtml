@@ -2,44 +2,49 @@
 @model IndexModel
 @{
     ViewData["Title"] = "Tiny Bookshop Planner";
+
+    var dayNames = new Dictionary<string, string>
+    {
+        ["Monday"] = "Maandag",
+        ["Tuesday"] = "Dinsdag",
+        ["Wednesday"] = "Woensdag",
+        ["Thursday"] = "Donderdag",
+        ["Friday"] = "Vrijdag",
+        ["Saturday"] = "Zaterdag",
+        ["Sunday"] = "Zondag"
+    };
 }
 
 <div class="text-center">
     <h1 class="display-4">Tiny Bookshop Planner</h1>
     <p class="lead">
-        Hallo Tiny Bookshop fan, gebruik deze planner om beter in te schatten welke genre boeken je best meeneemt op
-        welke dagen!
+        Plan per dag welke genres je naar elke locatie meeneemt!
     </p>
 </div>
 
 <hr />
 
-<h2>De boekgenres</h2>
+<h2>Mijn weekplanning</h2>
 
-<div class="row">
-    <div class="col-md-6">
-        <ul>
-            <li>Classic</li>
-            <li>Travel</li>
-            <li>Kids</li>
-            <li>Fantasy</li>
-        </ul>
-    </div>
-    <div class="col-md-6">
-        <ul>
-            <li>Fact</li>
-            <li>Drama</li>
-            <li>Crime</li>
-        </ul>
-    </div>
+<div class="row g-3">
+    @foreach (var day in Model.WeeklyPlanning)
+    {
+        <div class="col-md-6">
+            <div class="card p-3 h-100">
+                <h3>@(dayNames.GetValueOrDefault(day.DayName, day.DayName))</h3>
+                <p><strong>Locatie:</strong> @day.Location</p>
+                <p><strong>Genres:</strong> @day.Genres</p>
+            </div>
+        </div>
+    }
 </div>
+
+@if (!Model.WeeklyPlanning.Any())
+{
+    <p>Er zijn nog geen dagen in de weekplanning gevonden.</p>
+}
 
 <hr />
 
-<h2>Week planning</h2>
-<p>
-    Hier zal ik binnenkort mijn boekgenres aan dagen en evenementen
-    kunnen koppelen. Voor een beter inzicht en strategie.
-</p>
-
-<p><strong>Status:</strong> Eerste versie van de planner.</p>
+<h2>Databaseverbinding</h2>
+<p>@Model.DatabaseStatus</p>
