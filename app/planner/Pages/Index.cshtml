@@ -18,7 +18,7 @@
 <div class="text-center">
     <h1 class="display-4">Tiny Bookshop Planner</h1>
     <p class="lead">
-        Plan per dag welke genres je naar elke locatie meeneemt!
+        Plan per dag welke boeken en genres je meeneemt naar jouw locatie!
     </p>
 </div>
 
@@ -26,14 +26,37 @@
 
 <h2>Mijn weekplanning</h2>
 
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="alert alert-info">
+        @Model.Message
+    </div>
+}
+
 <div class="row g-3">
     @foreach (var day in Model.WeeklyPlanning)
     {
         <div class="col-md-6">
             <div class="card p-3 h-100">
                 <h3>@(dayNames.GetValueOrDefault(day.DayName, day.DayName))</h3>
-                <p><strong>Locatie:</strong> @day.Location</p>
-                <p><strong>Genres:</strong> @day.Genres</p>
+
+                <form method="post" asp-page-handler="Save">
+                    <input type="hidden" name="id" value="@day.Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Locatie</label>
+                        <input class="form-control" type="text" name="location" value="@day.Location" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Boekgenres</label>
+                        <input class="form-control" type="text" name="genres" value="@day.Genres" required />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Opslaan
+                    </button>
+                </form>
             </div>
         </div>
     }
