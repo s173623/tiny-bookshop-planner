@@ -27,9 +27,39 @@
       - "./website:/usr/local/apache2/htdocs:ro"
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.bookshop.rule=Host(`mywebsite.localhost`)"
+      - "traefik.http.routers.bookshop.rule=Host(`mywebsite.localhost`) || PathPrefix(`/`)"
       - "traefik.http.routers.bookshop.entrypoints=web"
       - "traefik.http.services.bookshop.loadbalancer.server.port=80"
+    networks:
+      - proxy
+
+  catalog:
+    image: httpd:2.4
+    container_name: tiny-bookshop-catalog
+    volumes:
+      - "./catalog:/usr/local/apache2/htdocs:ro"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.catalog.rule=Host(`catalog.localhost`) || PathPrefix(`/catalog`)"
+      - "traefik.http.routers.catalog.entrypoints=web"
+      - "traefik.http.routers.catalog.middlewares=catalog-strip"
+      - "traefik.http.middlewares.catalog-strip.stripprefix.prefixes=/catalog"
+      - "traefik.http.services.catalog.loadbalancer.server.port=80"
+    networks:
+      - proxy
+
+  status:
+    image: httpd:2.4
+    container_name: tiny-bookshop-status
+    volumes:
+      - "./status:/usr/local/apache2/htdocs:ro"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.status.rule=Host(`status.localhost`) || PathPrefix(`/status`)"
+      - "traefik.http.routers.status.entrypoints=web"
+      - "traefik.http.routers.status.middlewares=status-strip"
+      - "traefik.http.middlewares.status-strip.stripprefix.prefixes=/status"
+      - "traefik.http.services.status.loadbalancer.server.port=80"
     networks:
       - proxy
 
@@ -42,8 +72,11 @@
     container_name: tiny-bookshop-planner
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.planner.rule=Host(`planner.localhost`)"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.planner.rule=Host(`planner.localhost`) || PathPrefix(`/planner`)"
       - "traefik.http.routers.planner.entrypoints=web"
+      - "traefik.http.routers.planner.middlewares=planner-strip"
+      - "traefik.http.middlewares.planner-strip.stripprefix.prefixes=/planner"
       - "traefik.http.services.planner.loadbalancer.server.port=8080"
     networks:
       - proxy
@@ -68,7 +101,23 @@
     container_name: whoami
     networks:
       - proxy
-
+  backup:
+    image: mysql:9.7.2
+    container_name: tiny-bookshop-backup
+    restart: unless-stopped
+    environment:
+      MYSQL_PWD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - "./backups:/backups"
+    networks:
+      - database
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          mysqldump -h database -u root --single-transaction DevOps > /backups/devops-backup-$$(date +%Y%m%d-%H%M%S).sql
+          sleep 86400
+        done
 networks:
   proxy:
     name: proxy

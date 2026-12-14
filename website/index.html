@@ -59,17 +59,24 @@
     <pre>
 Internet
    |
-Tailscale Funnel (gepland)
+Tailscale Funnel (actief - HTTPS)
    |
-Traefik
+Traefik (reverse proxy)
    |
    +---- Apache website
+   |
+   +---- Apache catalogus
+   |
+   +---- Apache statuspagina
    |
    +---- ASP.NET Core Planner
    |          |
    |          +---- MySQL database
+   |               (intern Docker-netwerk)
    |
    +---- Whoami (BasicAuth)
+   |
+   +---- Backup container
     </pre>
 
     <h2>Technologieën</h2>
@@ -78,17 +85,17 @@ Traefik
       <li>Traefik reverse proxy</li>
       <li>ASP.NET Core 8</li>
       <li>MySQL 9.7.2</li>
-      <li>Tailscale</li>
+      <li>Tailscale Funnel (publieke HTTPS-toegang)</li>
       <li>Git and GitHub Actions</li>
     </ul>
 
     <h2>Security</h2>
     <p>
       De MySQL database wordt niet rechtstreeks beschikbaar gesteld via een
-      gepubliceerde hostspoort. De Whoami test service maakt gebruik van
-      BasicAuth. Huidige SQL database bevindt zich momenteel op hetzelfde
-      Dockernetwerk als de andere diensten. In een volgende stap wordt de
-      database op een afzonderlijk intern Dockernetwerk geplaatst.
+      gepubliceerde hostspoort. De database bevindt zich op een afzonderlijk
+      intern Dockernetwerk. De Planner en de Backup container hebben toegang tot
+      dit netwerk. De Whoami test service maakt gebruik van BasicAuth. Tailscale
+      Funnel zorgt voor publieke toegang via HTTPS.
     </p>
 
     <h2>Source code</h2>
@@ -99,3 +106,4 @@ Traefik
     </p>
   </body>
 </html>
+```
