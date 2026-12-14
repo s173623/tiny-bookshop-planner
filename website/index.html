@@ -1,40 +1,101 @@
-﻿<!DOCTYPE html>
+﻿<!doctype html>
 <html lang="nl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tiny Bookshop Planner</title>
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tiny Bookshop Planner - DevOps Project</title>
+  </head>
+  <body>
     <h1>Welcome to my Tiny Bookshop Planner!</h1>
 
     <p>Mijn persoonlijke planner voor Tiny Bookshop.</p>
 
     <h2>Mijn doel</h2>
     <p>
-        Met deze planner kan ik mijn verkoopdagen voorbereiden,
-        evenementen opvolgen en de juiste boekgenres selecteren.
+      Met deze planner kan ik mijn verkoopdagen voorbereiden, evenementen
+      opvolgen en de juiste boekgenres selecteren.
     </p>
 
     <h2>De zeven boekgenres</h2>
     <ul>
-        <li>Classic</li>
-        <li>Travel</li>
-        <li>Kids</li>
-        <li>Fantasy</li>
-        <li>Fact</li>
-        <li>Drama</li>
-        <li>Crime</li>
+      <li>Classic</li>
+      <li>Travel</li>
+      <li>Kids</li>
+      <li>Fantasy</li>
+      <li>Fact</li>
+      <li>Drama</li>
+      <li>Crime</li>
     </ul>
 
-    <h2>Mijn kalender</h2>
+    <h2>De kalender</h2>
     <p>Vier seizoenen, elk met vier weken van zeven dagen.</p>
 
-    <h2>Mijn evenementen</h2>
+    <h2>De evenementen</h2>
     <ul>
-        <li>Maandag: Mega Savings Day</li>
-        <li>Woensdag: Fish Market</li>
-        <li>Zaterdag: Flea Market</li>
+      <li>Maandag: Mega Savings Day</li>
+      <li>Woensdag: Fish Market</li>
+      <li>Zaterdag: Flea Market</li>
     </ul>
-</body>
+
+    <hr />
+
+    <h1>DevOps Project Documentatie</h1>
+
+    <h2>Project architectuur</h2>
+    <p>
+      Dit project draait met Docker Compose en gebruikt Traefik als
+      reverseproxy.
+    </p>
+
+    <ul>
+      <li>Traefik: reverse proxy</li>
+      <li>Apache: statische informatiepagina</li>
+      <li>ASP.NET Core: wekelijkse planning applicatie</li>
+      <li>MySQL: database</li>
+      <li>Whoami: test service voor Traefik</li>
+    </ul>
+
+    <h2>Container architectuur</h2>
+    <pre>
+Internet
+   |
+Tailscale Funnel (gepland)
+   |
+Traefik
+   |
+   +---- Apache website
+   |
+   +---- ASP.NET Core Planner
+   |          |
+   |          +---- MySQL database
+   |
+   +---- Whoami (BasicAuth)
+    </pre>
+
+    <h2>Technologieën</h2>
+    <ul>
+      <li>Docker and Docker Compose</li>
+      <li>Traefik reverse proxy</li>
+      <li>ASP.NET Core 8</li>
+      <li>MySQL 9.7.2</li>
+      <li>Tailscale</li>
+      <li>Git and GitHub Actions</li>
+    </ul>
+
+    <h2>Security</h2>
+    <p>
+      De MySQL database wordt niet rechtstreeks beschikbaar gesteld via een
+      gepubliceerde hostspoort. De Whoami test service maakt gebruik van
+      BasicAuth. Huidige SQL database bevindt zich momenteel op hetzelfde
+      Dockernetwerk als de andere diensten. In een volgende stap wordt de
+      database op een afzonderlijk intern Dockernetwerk geplaatst.
+    </p>
+
+    <h2>Source code</h2>
+    <p>
+      <a href="https://github.com/s173623/tiny-bookshop-planner">
+        Bekijk het project op GitHub
+      </a>
+    </p>
+  </body>
 </html>
