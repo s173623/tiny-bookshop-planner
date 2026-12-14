@@ -47,6 +47,7 @@
       - "traefik.http.services.planner.loadbalancer.server.port=8080"
     networks:
       - proxy
+      - database
 
   database:
     image: mysql:9.7.2
@@ -60,7 +61,7 @@
     volumes:
       - dbvolume:/var/lib/mysql
     networks:
-      - proxy
+      - database
 
   whoami:
     image: traefik/whoami
@@ -71,6 +72,9 @@
 networks:
   proxy:
     name: proxy
+  database:
+    name: database
+    internal: true
 
 volumes:
   dbvolume:
